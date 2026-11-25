@@ -1,0 +1,26 @@
+# Installs the project itself in editable mode (see pyproject.toml), so that
+# "import demandpilot" and "uvicorn demandpilot.api.main:app" work everywhere.
+-e .
+
+# Core data / forecasting
+# (scikit-learn is intentionally NOT listed: no ML regressor is implemented yet.
+#  Add it when you add a Forecaster that needs it - see docs/architecture.md.)
+pandas>=2.1,<4
+numpy>=1.26,<3
+statsmodels>=0.14,<1
+
+# Backend
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
+pydantic>=2.6,<3
+
+# Frontend
+streamlit>=1.32,<2
+plotly>=5.19,<7
+httpx>=0.27,<1
+
+# Tests
+pytest>=8,<10
+
+# Optional: LLM wording of assistant answers (the app works without it)
+# anthropic>=0.40
