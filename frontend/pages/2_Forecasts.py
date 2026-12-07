@@ -13,11 +13,13 @@ setup_page("Forecasts", "Projected demand for a store and product")
 data_banner()
 store = select_store(key="fc_store")
 product = select_product(store, key="fc_product")
-horizon = st.sidebar.slider("Forecast horizon (days)", 7, 90, 28)
+horizon = st.sidebar.slider("Forecast horizon (days)", 7, 90, 28,
+                            help="How many upcoming days to estimate. The forecast uses past sales; it does not know future promotions.")
 
 with st.spinner("Validating candidate models and forecasting..."):
     result = api.call_or_stop(api.post, "/forecasts", api.query(store_id=store, product_id=product, horizon=horizon))
     history = api.call_or_stop(api.get, "/sales/history", api.query(store_id=store, product_id=product))
+    summary = api.call_or_stop(api.get, "/sales/summary", api.query(store_id=store, product_id=product))
 
 forecast = pd.DataFrame(result["forecast"])
 forecast["date"] = pd.to_datetime(forecast["date"])
@@ -45,6 +47,39 @@ who = f"{product} in {store}" if store else f"{product} in all stores"
 reply = api.call_or_stop(api.post, "/agent/chat", api.query(
     message=f"Explain the forecast for {who} next {horizon} days", store_id=store, product_id=product, horizon=horizon))
 st.markdown(reply["answer"])
+
+with st.expander("How to read this forecast"):
+    st.markdown(
+        f"**What the estimate means.** DemandPilot expects about **{fmt(daily, 1)} units per day** "
+        f"({fmt(result['total_expected_demand'], 0)} units over {horizon} days) for {who}. "
+        f"This is a statistical estimate from past sales, not a purchase order."
+    )
+    st.markdown(
+        f"**Why this model?** `{result['selected_model']}` was selected using chronological "
+        f"backtests: it was compared with the other available methods on earlier periods. "
+        f"Its validation WAPE is {pct(result['metrics'].get('wape'))}. A lower WAPE means "
+        "smaller total error on those historical test periods; it does not guarantee future accuracy."
+    )
+    effects = summary.get("calendar_effects", {})
+    weekday_profile = summary.get("weekday_profile", {})
+    if weekday_profile:
+        peak_day, peak_ratio = max(weekday_profile.items(), key=lambda item: item[1])
+        low_day, low_ratio = min(weekday_profile.items(), key=lambda item: item[1])
+        st.markdown(
+            f"**Patterns in the history.** The strongest weekday is **{peak_day}** "
+            f"({peak_ratio:.2f}× the average); the quietest is **{low_day}** ({low_ratio:.2f}×)."
+        )
+    observed_effects = []
+    for label, key in (("promotion days", "promotion_uplift"), ("holiday/event days", "holiday_uplift")):
+        value = effects.get(key)
+        if value is not None:
+            observed_effects.append(f"{label}: {pct(value, True)} versus ordinary days")
+    if observed_effects:
+        st.markdown("**Calendar patterns observed:** " + "; ".join(observed_effects) + ".")
+    st.caption(
+        "These calendar figures describe past sales only. Promotions, prices, weather and other future external factors "
+        "are not inputs to the current forecasting models. No prediction interval is available."
+    )
 
 if store:
     risks = api.call_or_stop(api.get, "/insights/inventory-risks", api.query(store_id=store))
