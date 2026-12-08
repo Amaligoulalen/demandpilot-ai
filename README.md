@@ -180,8 +180,9 @@ Placeholders until screenshots are taken (save them in `docs/semaine1/img/`):
 
 ## Known limitations
 
-* Point forecasts only; **no prediction intervals** (no validated uncertainty method is implemented).
-* Models do not use future promotions, prices or events as inputs; calendar effects are shown descriptively.
+* The Forecasts page shows a **rough empirical error range** based on the 80th percentile of absolute chronological backtest errors. It is not a calibrated prediction interval and does not guarantee coverage.
+* Baseline models do not use future promotions, prices or events as inputs; historical calendar effects are also shown descriptively.
+* The Forecasts page supports optional promotion and holiday/event what-if scenarios using their historical average uplift. These adjustments are transparent heuristics applied after the baseline model, not causal estimates or model inputs.
 * Stock risk = estimate from the last 14 days of demand and an optional stock snapshot; it is not a stock-out probability.
 * Synthetic data by default; accuracy numbers on it are not representative of real retail data.
 * The Anthropic-based LLM wording layer and the Docker setup are written but not verified end to end here.

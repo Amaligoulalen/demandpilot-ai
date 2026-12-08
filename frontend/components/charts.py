@@ -28,11 +28,17 @@ def history_chart(points: pd.DataFrame, title: str = "Daily sales") -> go.Figure
 
 
 def forecast_chart(history: pd.DataFrame, forecast: pd.DataFrame, tail_days: int = 120) -> go.Figure:
-    """Recent history followed by the forecast (no confidence band: none is computed)."""
+    """Recent history, forecast and optional empirical backtest-error envelope."""
     hist = history.tail(tail_days)
     fig = go.Figure()
     fig.add_scatter(x=hist["date"], y=hist["sales"], name="Historical sales", mode="lines",
                     line={"color": NAVY, "width": 1.8})
+    if {"lower_bound", "upper_bound"} <= set(forecast.columns):
+        fig.add_scatter(x=forecast["date"], y=forecast["upper_bound"], name="Empirical upper range",
+                        mode="lines", line={"width": 0}, showlegend=False, hoverinfo="skip")
+        fig.add_scatter(x=forecast["date"], y=forecast["lower_bound"], name="Historical error range",
+                        mode="lines", line={"width": 0}, fill="tonexty", fillcolor="rgba(29,78,216,0.14)",
+                        hoverinfo="skip")
     link = pd.concat([hist.tail(1).rename(columns={"sales": "prediction"}), forecast], ignore_index=True)
     fig.add_scatter(x=link["date"], y=link["prediction"], name="Forecast", mode="lines+markers",
                     line={"color": BLUE, "width": 2.4, "dash": "dash"}, marker={"size": 4})
