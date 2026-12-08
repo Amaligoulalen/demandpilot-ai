@@ -59,6 +59,7 @@ class SalesSummaryResponse(BaseModel):
     seasonality_strength: float | None
     weekday_profile: dict[str, float]
     calendar_effects: dict[str, float | None]
+    price_elasticity: float | None = None
 
 
 class ProductsResponse(BaseModel):

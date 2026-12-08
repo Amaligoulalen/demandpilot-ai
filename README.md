@@ -25,11 +25,11 @@ the forecast is and explains it in business language.
 
 | Feature | Where | Status |
 |---|---|---|
-| F1 Sales analysis (summary, history, top products/stores, trends) | API `/sales/*`, page *Overview* | Implemented |
-| F2 Forecasting: naive, moving average, seasonal naive, seasonal average, Holt-Winters exponential smoothing; model selection by validation; short-history handling; new-product fallback | `src/demandpilot/forecasting`, `POST /forecasts`, page *Forecasts* | Implemented |
-| F3 Evaluation: MAE, RMSE, WAPE, MAPE, rolling-origin validation, actual vs predicted, error analysis | `GET /forecasts/metrics`, page *Performance* | Implemented |
+| F1 Sales analysis (summary, history, top products/stores, trends) | API `/sales/*`, page *Ventes* | Implemented |
+| F2 Forecasting: naive, moving average, seasonal naive, seasonal average, Holt-Winters exponential smoothing; model selection by validation; short-history handling; new-product fallback | `src/demandpilot/forecasting`, `POST /forecasts`, page *Prévisions* | Implemented |
+| F3 Evaluation: MAE, RMSE, WAPE, MAPE, rolling-origin validation, actual vs predicted, error analysis | `GET /forecasts/metrics`, page *Fiabilité* | Implemented |
 | F4 Insights: demand increase/decline, estimated stock risk, attention list | `/insights/*` | Implemented (heuristics, not probabilistic) |
-| F5 Assistant with tool functions and deterministic answers | `POST /agent/chat`, page *AI Assistant* | Implemented; optional LLM wording **untested against a live API** |
+| F5 Assistant with tool functions and deterministic answers | `POST /agent/chat`, page *Assistant* | Implemented; optional Google Gemini wording falls back to deterministic answers |
 
 ## Architecture
 
@@ -64,7 +64,7 @@ The frontend only talks to the API. Routes contain no business logic: they call 
 
 ## Tech stack
 
-Python 3.11+, pandas, NumPy, statsmodels (Holt-Winters), FastAPI + Pydantic, Streamlit + Plotly, httpx, pytest, Docker / Docker Compose, GitHub Actions.
+Python 3.11+, pandas, NumPy, statsmodels (Holt-Winters), FastAPI + Pydantic, Streamlit + Plotly, httpx, Google GenAI SDK (Gemini wording), pytest, Docker / Docker Compose, GitHub Actions.
 
 Not used yet (deliberately): **SQLite** (data is read from CSV; nothing needs persistence in the MVP) and **scikit-learn**
 (no ML regressor is implemented; the `Forecaster` interface makes adding one a single class). They can be added when a task needs them.
@@ -105,7 +105,11 @@ streamlit run frontend/app.py
 Or both at once: `powershell -File scripts\run_app.ps1`.
 Quick command-line check without any server: `python scripts/sales_analysis_demo.py --store CA_1 --product FOODS_1_001 --horizon 14`.
 
-Configuration is read from environment variables / `.env` (copy `.env.example`). No key is required.
+Configuration is read from environment variables / `.env` (copy `.env.example`). No key is required. To enable optional Gemini wording, add a `GEMINI_API_KEY` from Google AI Studio to `.env`; the assistant sends its question, calculated facts, and deterministic draft to Gemini for rewording. If the API is unavailable or returns ungrounded numbers, the deterministic draft is kept.
+
+For a reproducible multi-series comparison on the normalized M5 extract, run `python scripts/evaluate_m5.py --sales data/processed/sales_m5.csv`. By default it backtests the five highest-volume products in each store and writes per-series and model-summary CSV reports to `reports/`. The feature-based price scenario on the Forecasts page is an observational association, not a causal estimate; planned promotion and event effects are also historical scenario adjustments, not model inputs.
+
+See [the M5 backtest protocol and results](docs/evaluation-m5.md) for the measured multi-series comparison and its limits.
 
 ## Running with Docker
 
@@ -172,10 +176,10 @@ evaluation on real data, documentation, deployment, presentation. Details: [docs
 
 Placeholders until screenshots are taken (save them in `docs/semaine1/img/`):
 
-| Overview | Forecasts |
+| Ventes | Prévisions |
 |---|---|
 | _screenshot to add: `img/overview.png`_ | _screenshot to add: `img/forecasts.png`_ |
-| **Performance** | **AI Assistant** |
+| **Fiabilité** | **Assistant** |
 | _screenshot to add: `img/performance.png`_ | _screenshot to add: `img/assistant.png`_ |
 
 ## Known limitations
@@ -185,4 +189,4 @@ Placeholders until screenshots are taken (save them in `docs/semaine1/img/`):
 * The Forecasts page supports optional promotion and holiday/event what-if scenarios using their historical average uplift. These adjustments are transparent heuristics applied after the baseline model, not causal estimates or model inputs.
 * Stock risk = estimate from the last 14 days of demand and an optional stock snapshot; it is not a stock-out probability.
 * Synthetic data by default; accuracy numbers on it are not representative of real retail data.
-* The Anthropic-based LLM wording layer and the Docker setup are written but not verified end to end here.
+* Gemini only rewords assistant answers; it does not calculate demand forecasts. Its API call and Docker setup need to be verified in the local environment.

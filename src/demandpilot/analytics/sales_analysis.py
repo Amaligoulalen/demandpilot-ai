@@ -6,6 +6,7 @@ import pandas as pd
 
 from demandpilot.analytics.seasonality import (
     calendar_effects,
+    historical_price_elasticity,
     linear_trend_per_day,
     seasonality_strength,
     weekday_profile,
@@ -42,6 +43,7 @@ def sales_summary(df: pd.DataFrame, store_id: str | None = None, product_id: str
         "seasonality_strength": seasonality_strength(series),
         "weekday_profile": weekday_profile(series),
         "calendar_effects": calendar_effects(df, store_id, product_id),
+        "price_elasticity": historical_price_elasticity(df, store_id, product_id),
     }
 
 

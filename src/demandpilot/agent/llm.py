@@ -24,20 +24,28 @@ class LLMProvider(Protocol):
     def complete(self, system: str, user: str) -> str: ...
 
 
-class AnthropicProvider:
-    """Anthropic Messages API (needs ``pip install anthropic`` and ANTHROPIC_API_KEY)."""
+class GeminiProvider:
+    """Google Gemini text API (needs ``google-genai`` and ``GEMINI_API_KEY``)."""
 
     def __init__(self, api_key: str, model: str) -> None:
-        import anthropic  # imported lazily: the SDK is an optional dependency
+        from google import genai  # imported lazily so Gemini remains optional
+        from google.genai import types
 
-        self._client = anthropic.Anthropic(api_key=api_key)
+        self._client = genai.Client(api_key=api_key)
+        self._types = types
         self._model = model
 
     def complete(self, system: str, user: str) -> str:
-        message = self._client.messages.create(
-            model=self._model, max_tokens=700, system=system,
-            messages=[{"role": "user", "content": user}])
-        return "".join(block.text for block in message.content if getattr(block, "type", "") == "text")
+        response = self._client.models.generate_content(
+            model=self._model,
+            contents=user,
+            config=self._types.GenerateContentConfig(
+                system_instruction=system,
+                max_output_tokens=700,
+                temperature=0.2,
+            ),
+        )
+        return response.text or ""
 
 
 def build_llm_provider(settings: Settings) -> LLMProvider | None:
@@ -45,9 +53,9 @@ def build_llm_provider(settings: Settings) -> LLMProvider | None:
     if not settings.llm_enabled:
         return None
     try:
-        return AnthropicProvider(settings.llm_api_key, settings.llm_model)
+        return GeminiProvider(settings.llm_api_key, settings.llm_model)
     except ImportError:
-        logger.warning("ANTHROPIC_API_KEY is set but the 'anthropic' package is not installed; using the deterministic assistant.")
+        logger.warning("GEMINI_API_KEY is set but 'google-genai' is not installed; using the deterministic assistant.")
     except Exception:  # noqa: BLE001 - never let provider setup break the app
         logger.exception("LLM provider could not be initialised; using the deterministic assistant.")
     return None

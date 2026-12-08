@@ -67,6 +67,26 @@ def linear_trend_per_day(series: pd.Series) -> float | None:
     return safe_float(np.polyfit(np.arange(len(clean)), clean.to_numpy(dtype=float), 1)[0])
 
 
+def historical_price_elasticity(df: pd.DataFrame, store_id: str | None, product_id: str | None) -> float | None:
+    """Estimate descriptive log-sales/log-price association for a product/store.
+
+    This observational slope is not causal. It is returned only when there are
+    at least 30 positive-sales observations and meaningful price variation.
+    """
+    if "price" not in df.columns:
+        return None
+    subset = df
+    if store_id is not None:
+        subset = subset[subset["store_id"] == store_id]
+    if product_id is not None:
+        subset = subset[subset["product_id"] == product_id]
+    sample = subset.loc[(subset["price"] > 0) & (subset["sales"] > 0), ["price", "sales"]].dropna()
+    if len(sample) < 30 or sample["price"].nunique() < 3:
+        return None
+    slope = float(np.polyfit(np.log(sample["price"]), np.log(sample["sales"]), 1)[0])
+    return safe_float(float(np.clip(slope, -5.0, 5.0)))
+
+
 def calendar_effects(df: pd.DataFrame, store_id: str | None, product_id: str | None) -> dict:
     """Average uplift of promotion and holiday days versus ordinary days (``None`` if unavailable)."""
     build_series(df, store_id, product_id)  # raises NotFoundError for unknown ids

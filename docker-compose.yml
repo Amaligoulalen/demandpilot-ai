@@ -11,7 +11,8 @@ services:
       DEMANDPILOT_SALES_PATH: ${DEMANDPILOT_SALES_PATH:-data/sample/sales_sample.csv}
       DEMANDPILOT_INVENTORY_PATH: ${DEMANDPILOT_INVENTORY_PATH:-data/sample/inventory_sample.csv}
       DEMANDPILOT_LOG_LEVEL: ${DEMANDPILOT_LOG_LEVEL:-INFO}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DEMANDPILOT_LLM_MODEL: ${DEMANDPILOT_LLM_MODEL:-gemini-3.5-flash-lite}
     volumes:
       # Lets you drop a real dataset in data/processed without rebuilding the image.
       - ./data:/app/data:ro
@@ -23,6 +24,8 @@ services:
 
   frontend:
     image: demandpilot-ai:latest
+    # Cette image est construite par le service API et reste locale au projet.
+    pull_policy: never
     command: ["streamlit", "run", "frontend/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
     ports:
       - "8501:8501"

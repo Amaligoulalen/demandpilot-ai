@@ -1,4 +1,4 @@
-"""Visual identity: restrained light theme, navy text, blue accent, KPI cards."""
+"""Shared visual identity and accessible layout for the Streamlit app."""
 
 from __future__ import annotations
 
@@ -11,17 +11,25 @@ NAVY, BLUE, LIGHT_BLUE, GRAY, AMBER, RED = "#0F1B3D", "#1D4ED8", "#93C5FD", "#94
 _CSS = f"""
 <style>
 html, body, [class*="css"] {{ font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }}
-.block-container {{ padding-top: 2rem; max-width: 1200px; }}
+.stAppViewContainer .main .block-container {{ padding-top: 4rem !important; max-width: 1320px; padding-bottom: 3rem; }}
+header[data-testid="stHeader"] {{ background: rgba(248, 250, 252, 0.96); }}
+.stAppDeployButton {{ display: none; }}
+section[data-testid="stSidebar"] {{ background: linear-gradient(180deg, #F1F5FF 0%, #F8FAFC 100%); border-right: 1px solid #E2E8F0; }}
 h1, h2, h3 {{ color: {NAVY}; letter-spacing: -0.01em; }}
-.dp-title {{ font-size: 1.75rem; font-weight: 700; color: {NAVY}; margin: 0; }}
-.dp-subtitle {{ color: #475569; margin: 0.15rem 0 1.25rem 0; }}
-.dp-kpi {{ background: #F3F5F9; border: 1px solid #E2E8F0; border-left: 4px solid {BLUE};
-          border-radius: 6px; padding: 0.85rem 1rem; height: 100%; }}
+.dp-title {{ font-size: 2rem; font-weight: 750; color: {NAVY}; margin: 0; }}
+.dp-subtitle {{ color: #475569; margin: 0.35rem 0 1.5rem 0; font-size: 1.05rem; }}
+.dp-kpi {{ background: linear-gradient(145deg, #FFFFFF, #EFF6FF); border: 1px solid #DBEAFE; border-left: 5px solid {BLUE};
+          border-radius: 12px; padding: 1rem 1.1rem; min-height: 112px; height: 100%; box-shadow: 0 3px 12px rgba(15, 27, 61, 0.05); }}
 .dp-kpi .label {{ font-size: 0.8rem; color: #475569; }}
 .dp-kpi .value {{ font-size: 1.6rem; font-weight: 700; color: {NAVY}; line-height: 1.25; }}
 .dp-kpi .hint {{ font-size: 0.75rem; color: #64748B; }}
-.dp-note {{ border-left: 3px solid {AMBER}; background: #FFFBEB; padding: 0.6rem 0.9rem; border-radius: 4px;
+.dp-note {{ border-left: 4px solid {AMBER}; background: #FFFBEB; padding: 0.75rem 1rem; border-radius: 8px;
            color: #78350F; font-size: 0.9rem; margin: 0.5rem 0; }}
+div.stButton > button, div.stDownloadButton > button {{ border-radius: 10px; border: 1px solid #BFDBFE; font-weight: 650; min-height: 2.8rem; transition: all .15s ease; }}
+div.stButton > button:hover, div.stDownloadButton > button:hover {{ border-color: {BLUE}; color: {BLUE}; box-shadow: 0 3px 10px rgba(29, 78, 216, .12); }}
+div.stButton > button[kind="primary"] {{ background: {BLUE}; color: white; border-color: {BLUE}; }}
+div[data-testid="stExpander"] {{ border-radius: 10px; border-color: #DCE4F0; }}
+[data-testid="stChatMessage"] {{ border-radius: 12px; }}
 </style>
 """
 

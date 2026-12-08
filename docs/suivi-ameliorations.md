@@ -2,13 +2,15 @@
 
 ## Changements réalisés
 
-La page **Forecasts** présente maintenant une explication pédagogique du volume prévu, du modèle sélectionné et du WAPE de validation. Elle indique aussi les profils par jour de semaine et les effets calendaires constatés dans l'historique.
+La page **Prévisions** présente une explication pédagogique du volume prévu, du modèle sélectionné et du WAPE de validation. Elle indique aussi les profils par jour de semaine et les effets calendaires constatés dans l'historique.
 
 Les utilisateurs peuvent sélectionner des dates de promotions et de jours fériés/événements planifiés. Pour chaque type, l'application applique à ces dates l'écart moyen historique par rapport aux jours ordinaires. Si les deux effets sont sélectionnés pour la même date, leurs multiplicateurs se combinent. Le graphique, le total prévu et le CSV affichent le scénario ajusté ; le WAPE et l'explication de l'assistant restent ceux de la prévision de base.
 
 Le graphique ajoute une plage indicative construite avec le 80e percentile des erreurs absolues des fenêtres de validation chronologique. Cette plage résume des erreurs passées. Ce n'est pas un intervalle prédictif calibré et aucune couverture future n'est garantie.
 
 La vérification de stock sur la page de prévision compare également la demande du scénario sélectionné au stock actuel fourni. Elle affiche le manque potentiel et une date d'épuisement approximative. Le calcul ne tient pas compte des réapprovisionnements, du délai fournisseur ni d'un stock de sécurité.
+
+L'interface est maintenant présentée en français, avec des raccourcis depuis l'accueil, des boutons plus lisibles et davantage d'espace au-dessus des titres pour éviter qu'ils passent sous la barre Streamlit. Les suggestions de l'assistant sont plus courtes et ses réponses déterministes suivent la langue de la question, y compris en français. Les détails techniques des outils sont masqués par défaut.
 
 ## Correspondance avec le besoin initial
 
@@ -27,9 +29,9 @@ La vérification de stock sur la page de prévision compare également la demand
 ## Essayer l'amélioration dans l'interface
 
 1. Démarrer l'API et Streamlit (instructions dans le README), puis ouvrir `http://localhost:8501`.
-2. Ouvrir **Forecasts** dans le menu Streamlit.
+2. Ouvrir **Prévisions** dans le menu Streamlit.
 3. Sélectionner un magasin, un produit et l'horizon.
-4. Choisir au besoin des dates dans **Planned promotion days** et **Planned holiday / event days**.
+4. Choisir au besoin des dates dans les champs de promotion et de jours fériés/événements.
 5. Lire l'encadré de scénario, la plage d'erreur indicative et la vérification de stock sous le graphique.
 
 Avec les données synthétiques fournies, les dates proposées sont des scénarios d'exemple, pas un calendrier réel.

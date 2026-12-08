@@ -73,6 +73,6 @@ def get_settings() -> Settings:
         log_level=os.getenv("DEMANDPILOT_LOG_LEVEL", "INFO").upper(),
         max_horizon=int(os.getenv("DEMANDPILOT_MAX_HORIZON", "90")),
         min_history_days=int(os.getenv("DEMANDPILOT_MIN_HISTORY_DAYS", "28")),
-        llm_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
-        llm_model=os.getenv("DEMANDPILOT_LLM_MODEL", "claude-sonnet-5-5"),
+        llm_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        llm_model=os.getenv("DEMANDPILOT_LLM_MODEL", "gemini-3.5-flash-lite"),
     )

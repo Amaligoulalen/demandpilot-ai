@@ -40,7 +40,7 @@ using promotion/holiday/price features (this is when to add scikit-learn).
 `AgentTools` exposes `get_sales_summary`, `get_forecast`, `get_forecast_metrics`, `get_top_products`, `get_top_stores`,
 `get_demand_changes`, `get_inventory_risks`. `ExplanationService` detects the intent and entities, calls tools, and writes the answer
 from templates using the returned numbers. Unknown product/store ids are refused, never guessed.
-If `ANTHROPIC_API_KEY` is set and the `anthropic` package is installed, the LLM may only *rephrase* the deterministic answer; the
+If `GEMINI_API_KEY` is set and the `google-genai` package is installed, Gemini may only *rephrase* the deterministic answer; the
 rewrite is discarded if it contains a number absent from the computed facts. Replace the provider by implementing `LLMProvider.complete`.
 
 ## Error handling

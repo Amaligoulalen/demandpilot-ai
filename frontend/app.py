@@ -6,30 +6,35 @@ import streamlit as st
 from components.sidebar import data_banner
 from components.style import kpi_card, setup_page
 
-setup_page("DemandPilot AI", "Demand forecasting decision support for retail planning")
+setup_page("DemandPilot", "Comprendre les ventes et anticiper les besoins de chaque magasin")
 health = data_banner()
 
 cols = st.columns(3)
-kpi_card(cols[0], "Records loaded", f"{health['n_rows']:,}", "Rows in the sales dataset")
-kpi_card(cols[1], "Data source", "Synthetic sample" if "synthetic" in health["data_source"] else "Provided dataset",
-         "See data/README.md")
-kpi_card(cols[2], "Assistant mode", "LLM-assisted" if health["llm_enabled"] else "Deterministic",
-         "Answers always come from computed results")
+kpi_card(cols[0], "Ventes chargées", f"{health['n_rows']:,}", "lignes dans le jeu de données")
+kpi_card(cols[1], "Source des ventes", "Démonstration" if "synthetic" in health["data_source"] else "Jeu fourni",
+         "Le bandeau à gauche précise la provenance")
+kpi_card(cols[2], "Assistant", "Gemini activé" if health["llm_enabled"] else "Mode classique",
+         "Ses réponses s'appuient sur les calculs de l'application")
 
-st.markdown("### What you can do")
+st.markdown("### Par où commencer ?")
 st.markdown(
     """
-- **Overview** - explore historical sales, top products and demand trends.
-- **Forecasts** - choose a store, a product and a horizon; the best model is selected on validation data.
-- **Performance** - see MAE, RMSE and WAPE, compare models, and inspect the errors.
-- **AI Assistant** - ask questions; answers are built from the application's own calculations.
+- **Ventes** : repérez les produits les plus vendus et les tendances récentes.
+- **Prévisions** : choisissez un produit et un magasin pour estimer la demande à venir.
+- **Fiabilité** : comparez les méthodes et voyez leurs erreurs sur des périodes passées.
+- **Assistant** : posez vos questions en français sur les données et les prévisions.
 """
 )
-st.markdown("### Good to know")
+actions = st.columns(3)
+actions[0].page_link("pages/1_Ventes.py", label="📊 Explorer les ventes", use_container_width=True)
+actions[1].page_link("pages/2_Prévisions.py", label="🔮 Faire une prévision", use_container_width=True)
+actions[2].page_link("pages/4_Assistant.py", label="💬 Poser une question", use_container_width=True)
+
+st.markdown("### À retenir")
 st.markdown(
     """
-- DemandPilot supports decisions. It never places purchase or production orders.
-- Forecasts are statistical projections from past sales. They do not know about future promotions or events.
-- Stock risks are estimates based on recent demand and an optional stock snapshot, not stock-out probabilities.
+- DemandPilot aide à la décision : il ne passe aucune commande.
+- Les prévisions s'appuient sur l'historique et ne connaissent pas automatiquement les événements futurs.
+- Le résultat affiché dépend du jeu de données indiqué dans le bandeau à gauche.
 """
 )

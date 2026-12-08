@@ -30,6 +30,16 @@ HELP_TEXT = (
     "- Which products have increasing or declining demand?"
 )
 
+HELP_TEXT_FR = (
+    "Je peux répondre à partir des résultats calculés par l'application. Essayez par exemple :\n"
+    "- Explique la prévision du produit FOODS_1_001 dans le magasin CA_1\n"
+    "- Quelle demande est prévue pour FOODS_2_001 le mois prochain ?\n"
+    "- Quelle était la fiabilité de la dernière prévision pour HOUSEHOLD_1_001 ?\n"
+    "- Quel magasin a la demande la plus élevée ?\n"
+    "- Quels produits devrais-je surveiller ?\n"
+    "- Quels produits sont en hausse ou en baisse ?"
+)
+
 LLM_SYSTEM_PROMPT = (
     "You are DemandPilot's reporting assistant for retail planners. "
     "You receive FACTS computed by the application and a DRAFT answer. "

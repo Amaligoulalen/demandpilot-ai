@@ -19,6 +19,9 @@ data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
+# Per-series evaluation includes M5 item identifiers; commit only the aggregate summary.
+reports/forecast_backtest_by_series.csv
+
 # Notebooks
 .ipynb_checkpoints/
 

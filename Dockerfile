@@ -7,10 +7,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Install dependencies first to benefit from Docker layer caching.
+# COPY pyproject.toml requirements.txt ./
+# COPY src ./src
+# RUN pip install -r requirements.txt
 COPY pyproject.toml requirements.txt ./
 COPY src ./src
-RUN pip install -r requirements.txt
-
+RUN pip install --no-cache-dir --default-timeout=120 --index-url=https://pypi.org/simple -r requirements.txt
 COPY frontend ./frontend
 COPY .streamlit ./.streamlit
 COPY data/sample ./data/sample
